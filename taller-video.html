@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Working Session · Social Media LATAM</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,600;1,300&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* ── Palette: energética azul / amarillo / rojo / gris / blanco ── */
+  --bg:       #0d1117;   /* azul oscuro casi negro — fondo principal        */
+  --surface:  #161b24;   /* azul muy oscuro — superficies de cards          */
+  --card:     #1c2333;   /* azul oscuro — cards                             */
+  --border:   #2d3748;   /* gris azulado — bordes                           */
+  --blue:     #2563EB;   /* azul eléctrico — acción primaria                */
+  --blue-lt:  #3B82F6;   /* azul claro — hover / highlights                 */
+  --yellow:   #FBBF24;   /* amarillo energético — acento secundario          */
+  --yellow-lt:#FDE68A;   /* amarillo suave — texto sobre amarillo            */
+  --red:      #EF4444;   /* rojo alerta / warning                           */
+  --red-lt:   #FCA5A5;   /* rojo claro                                      */
+  --white:    #F8FAFC;   /* blanco puro — texto principal                   */
+  --grey:     #94A3B8;   /* gris medio — texto secundario                   */
+  --grey-dk:  #475569;   /* gris oscuro — muted                             */
+  --success:  #10B981;   /* verde esmeralda — confirmaciones                */
+
+  /* aliases legacy para compatibilidad */
+  --black:  var(--bg);
+  --dark:   var(--surface);
+  --accent: var(--blue);
+  --accent2:var(--yellow);
+  --text:   var(--white);
+  --muted:  var(--grey-dk);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background: var(--bg);
+  background-image: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(37,99,235,.18) 0%, transparent 70%);
+  color:var(--white);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;
+}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.25;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");}
+
+/* HEADER */
+header{
+  border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;
+  justify-content:space-between;height:64px;position:sticky;top:0;
+  background:rgba(13,17,23,.95);backdrop-filter:blur(16px);z-index:100;
+}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.15em;color:var(--white);}
+.logo span{color:var(--blue-lt);}
+.nav-tabs{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+.nav-tab{padding:.5rem 1.2rem;font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.05em;cursor:pointer;border:none;background:transparent;color:var(--grey);transition:all .2s;text-transform:uppercase;}
+.nav-tab.active{background:var(--blue);color:#fff;}
+.nav-tab:hover:not(.active){color:var(--white);background:var(--border);}
+.round-badge{font-family:'JetBrains Mono',monospace;font-size:.7rem;padding:.3rem .8rem;border-radius:4px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35);color:var(--yellow);letter-spacing:.08em;}
+.user-badge{display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:var(--grey);}
+.user-badge strong{color:var(--white);}
+.level-dot{width:8px;height:8px;border-radius:50%;background:var(--yellow);}
+
+/* PAGES */
+.page{display:none;padding:2rem;max-width:1100px;margin:0 auto;}
+.page.active{display:block;}
+.page-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border);}
+.page-title{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;letter-spacing:.05em;line-height:1;color:var(--white);}
+.page-title span{color:var(--blue-lt);}
+
+/* LOGIN */
+#loginScreen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;
+  background:radial-gradient(ellipse 70% 70% at 50% 0%, rgba(37,99,235,.22) 0%, transparent 65%),
+             radial-gradient(ellipse 50% 40% at 80% 90%, rgba(251,191,36,.1) 0%, transparent 60%);
+}
+.login-box{width:100%;max-width:420px;text-align:center;}
+.login-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,8vw,4.5rem);line-height:.95;letter-spacing:.05em;margin-bottom:.5rem;color:var(--white);}
+.login-title .line2{color:var(--blue-lt);}
+.login-subtitle{color:var(--grey);font-size:.85rem;margin-bottom:2.5rem;font-style:italic;}
+.login-form{display:flex;flex-direction:column;gap:1rem;}
+.field-label{display:block;font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.1em;color:var(--grey);text-transform:uppercase;margin-bottom:.4rem;text-align:left;}
+select,input[type="text"]{
+  width:100%;padding:.85rem 1rem;background:var(--surface);border:1px solid var(--border);
+  border-radius:6px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:.95rem;transition:border-color .2s;appearance:none;
+}
+select:focus,input[type="text"]:focus{outline:none;border-color:var(--blue-lt);box-shadow:0 0 0 3px rgba(59,130,246,.15);}
+select option{background:var(--surface);}
+.btn-primary{
+  padding:.9rem 2rem;background:var(--blue);color:#fff;border:none;border-radius:6px;
+  font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.1em;cursor:pointer;
+  transition:all .2s;width:100%;
+  box-shadow:0 4px 20px rgba(37,99,235,.4);
+}
+.btn-primary:hover{background:var(--blue-lt);transform:translateY(-2px);box-shadow:0 6px 28px rgba(59,130,246,.5);}
+.alert-error{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.4);color:var(--red-lt);padding:.75rem 1rem;border-radius:6px;font-size:.85rem;margin-top:.5rem;display:none;}
+
+/* TEAMS */
+.teams-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.team-card{background:var(--card);padding:1.5rem;transition:background .2s;}
+.team-card:hover{background:#1f2d45;}
+.team-number{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--blue-lt);letter-spacing:.1em;margin-bottom:.8rem;text-transform:uppercase;}
+.team-name{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.05em;margin-bottom:1rem;color:var(--white);}
+.member-list{list-style:none;display:flex;flex-direction:column;gap:.4rem;}
+.member-item{display:flex;align-items:center;font-size:.85rem;color:var(--grey);padding:.2rem 0;}
+.member-item.is-me{color:var(--white);font-weight:600;}
+.me-tag{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--yellow);margin-left:.5rem;}
+
+/* UPLOAD */
+.upload-section{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:2rem;margin-bottom:2rem;}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:.08em;margin-bottom:1.5rem;color:var(--white);}
+.section-title span{color:var(--blue-lt);}
+.onedrive-tip{display:flex;gap:1rem;align-items:flex-start;background:rgba(37,99,235,.08);border:1px solid rgba(59,130,246,.25);border-radius:8px;padding:1rem 1.2rem;margin-bottom:.5rem;}
+.onedrive-tip-icon{font-size:1.4rem;flex-shrink:0;margin-top:.1rem;}
+.onedrive-tip-title{font-size:.85rem;font-weight:600;color:var(--blue-lt);margin-bottom:.4rem;}
+.onedrive-tip-steps{font-size:.78rem;color:var(--grey);line-height:1.6;}
+.uploaded-file{display:flex;align-items:center;gap:1rem;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:6px;margin-top:1rem;}
+.file-icon{font-size:1.5rem;}
+.file-info{flex:1;}
+.file-name{font-size:.9rem;font-weight:600;color:var(--white);}
+.file-size{font-size:.75rem;color:var(--grey);}
+.btn-upload{margin-top:1rem;padding:.8rem 2rem;background:var(--blue);color:#fff;border:none;border-radius:6px;font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:.1em;cursor:pointer;transition:all .2s;box-shadow:0 2px 12px rgba(37,99,235,.35);}
+.btn-upload:hover:not(:disabled){background:var(--blue-lt);transform:translateY(-1px);}
+.btn-upload:disabled{background:var(--border);color:var(--grey-dk);cursor:not-allowed;box-shadow:none;}
+
+/* VOTING */
+.videos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.5rem;}
+.video-card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s;}
+.video-card:hover{transform:translateY(-4px);border-color:var(--blue);box-shadow:0 8px 32px rgba(37,99,235,.2);}
+.video-info{padding:1.2rem;}
+.video-team{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--blue-lt);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.3rem;}
+.video-filename{font-size:.9rem;font-weight:600;margin-bottom:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--white);}
+.btn-download{display:flex;align-items:center;justify-content:center;gap:.4rem;padding:.65rem 1rem;background:rgba(37,99,235,.1);border:1px solid rgba(59,130,246,.3);border-radius:6px;color:var(--blue-lt);font-family:'Bebas Neue',sans-serif;font-size:.95rem;letter-spacing:.1em;text-decoration:none;transition:all .2s;margin-bottom:.2rem;}
+.btn-download:hover{background:rgba(37,99,235,.2);border-color:var(--blue-lt);}
+.vote-divider{height:1px;background:var(--border);margin:1rem 0 .6rem;}
+.vote-categories{display:flex;flex-direction:column;}
+.vote-row{display:flex;align-items:center;justify-content:space-between;padding:.65rem 0;border-bottom:1px solid var(--border);gap:.5rem;flex-wrap:wrap;}
+.cat-name{font-size:.8rem;color:var(--grey);flex:1;min-width:120px;}
+.cat-weight{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--grey-dk);flex-shrink:0;}
+.star-row{display:flex;gap:.2rem;}
+.star{background:none;border:none;font-size:1.15rem;cursor:pointer;color:var(--border);transition:color .15s,transform .1s;padding:.1rem;line-height:1;}
+.star.active{color:var(--yellow);}
+.star:hover:not(:disabled){transform:scale(1.2);color:var(--yellow);}
+.star:disabled{cursor:default;}
+.yn-row{display:flex;gap:.35rem;}
+.yn-btn{padding:.28rem .65rem;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.04em;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all .15s;text-transform:uppercase;}
+.yn-btn:hover:not(:disabled){border-color:#555;color:var(--text);}
+.yn-btn.active-yes{background:rgba(16,185,129,.15);border-color:var(--success);color:var(--success);}
+.yn-btn.active-no{background:rgba(239,68,68,.15);border-color:var(--red);color:var(--red);}
+.yn-btn.active-ns{background:rgba(251,191,36,.15);border-color:var(--yellow);color:var(--yellow);}
+.yn-btn:disabled{cursor:default;opacity:.8;}
+.btn-vote{margin-top:1rem;width:100%;padding:.65rem;background:transparent;border:1px solid var(--blue);color:var(--blue-lt);border-radius:5px;font-family:'Bebas Neue',sans-serif;font-size:.95rem;letter-spacing:.1em;cursor:pointer;transition:all .2s;}
+.btn-vote:hover{background:var(--blue);color:#fff;box-shadow:0 4px 16px rgba(37,99,235,.4);}
+.btn-vote.voted{background:var(--success);border-color:var(--success);color:#fff;cursor:default;}
+.btn-vote.voted:hover{background:var(--success);box-shadow:none;}
+.round-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.08em;color:var(--accent2);text-transform:uppercase;padding:.4rem .8rem;background:rgba(255,184,0,.07);border:1px solid rgba(255,184,0,.2);border-radius:4px;display:inline-block;}
+.vote-locked-msg{margin-top:1rem;padding:.6rem 1rem;background:rgba(255,60,0,.06);border:1px solid rgba(255,60,0,.2);border-radius:5px;font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);text-align:center;letter-spacing:.05em;}
+
+/* CLOSE VOTES BUTTON */
+.btn-close-votes{padding:.55rem 1.2rem;background:rgba(255,60,0,.1);border:1px solid var(--accent);color:var(--accent);border-radius:6px;font-family:'Bebas Neue',sans-serif;font-size:.9rem;letter-spacing:.08em;cursor:pointer;transition:all .2s;}
+.btn-close-votes:hover{background:var(--accent);color:#fff;}
+
+/* RESULTS */
+.results-grid{display:flex;flex-direction:column;gap:1.5rem;}
+.result-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.5rem;}
+.result-card.winner{border-color:var(--accent2);}
+.result-card.final{border-color:rgba(0,230,118,.3);}
+.result-card.final .bar-fill{background:linear-gradient(90deg,var(--success),#34D399);}
+.result-card.winner.final{border-color:var(--yellow);box-shadow:0 0 40px rgba(251,191,36,.2);}
+.result-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem;}
+.result-team{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.05em;}
+.result-total{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--yellow);background:rgba(251,191,36,.1);padding:.3rem .8rem;border-radius:4px;}
+.cat-bar-row{display:flex;align-items:center;gap:1rem;margin-bottom:.8rem;}
+.cat-bar-label{font-size:.78rem;color:var(--muted);width:180px;flex-shrink:0;}
+.bar-track{flex:1;height:7px;background:var(--surface);border:1px solid var(--border);border-radius:3px;overflow:hidden;}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--blue-lt));border-radius:3px;transition:width .8s cubic-bezier(.4,0,.2,1);}
+.bar-score{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--text);width:55px;text-align:right;}
+.results-final-banner{display:flex;align-items:center;gap:.75rem;padding:.9rem 1.2rem;margin-bottom:1.5rem;background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.3);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.78rem;letter-spacing:.06em;color:var(--success);}
+.rfb-icon{font-size:1.4rem;}
+.rfb-text strong{display:block;font-size:.85rem;margin-bottom:.15rem;}
+.rfb-text span{color:var(--muted);font-size:.72rem;}
+
+/* OBSERVER BADGE */
+.observer-badge{display:none;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.08em;color:var(--blue-lt);background:rgba(37,99,235,.1);border:1px solid rgba(59,130,246,.3);padding:.25rem .7rem;border-radius:4px;}
+
+/* WARNING POPUP */
+.warning-overlay{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:2rem;opacity:0;pointer-events:none;transition:opacity .4s;}
+.warning-overlay.visible{opacity:1;pointer-events:all;}
+.warning-box{background:var(--card);border:2px solid var(--yellow);border-radius:12px;max-width:520px;width:100%;padding:2.5rem 2rem;text-align:center;position:relative;box-shadow:0 0 60px rgba(251,191,36,.25),0 0 120px rgba(37,99,235,.15);transform:scale(.92);transition:transform .4s cubic-bezier(.34,1.56,.64,1);}
+.warning-overlay.visible .warning-box{transform:scale(1);}
+.warning-icon{font-size:3rem;margin-bottom:1rem;animation:pulse 1s ease-in-out infinite alternate;}
+@keyframes pulse{from{transform:scale(1);}to{transform:scale(1.15);}}
+.warning-tag{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--yellow);background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.35);padding:.25rem .7rem;border-radius:3px;display:inline-block;margin-bottom:1.2rem;}
+.warning-title{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:.05em;line-height:1.1;color:var(--red-lt);margin-bottom:1rem;text-shadow:0 0 30px rgba(239,68,68,.4);}
+.warning-message{font-size:1rem;line-height:1.6;color:var(--text);margin-bottom:1.8rem;}
+.warning-message strong{color:var(--yellow);}
+.warning-round2{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--muted);margin-bottom:1.5rem;padding:.6rem 1rem;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:6px;}
+.btn-warning-close{padding:.85rem 2.5rem;background:var(--yellow);color:#0d1117;border:none;border-radius:6px;font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.1em;cursor:pointer;transition:all .2s;font-weight:700;box-shadow:0 4px 20px rgba(251,191,36,.4);}
+.btn-warning-close:hover{background:var(--yellow-lt);transform:translateY(-2px);box-shadow:0 6px 28px rgba(251,191,36,.5);}
+
+/* OBSERVER WARNING PREVIEW */
+.warning-preview-panel{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1.5rem;margin-bottom:2rem;}
+.wpp-title{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.08em;color:var(--text);margin-bottom:1.2rem;display:flex;align-items:center;gap:.6rem;}
+.wpp-title span{color:var(--accent);}
+.wpp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;}
+.wpp-card{background:var(--dark);border:1px solid var(--border);border-radius:8px;padding:1rem;position:relative;overflow:hidden;}
+.wpp-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--blue),var(--yellow));}
+.wpp-team{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--blue-lt);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.6rem;}
+.wpp-msg{font-size:.82rem;color:#ccc;line-height:1.5;margin-bottom:.8rem;}
+.wpp-msg strong{color:var(--yellow);}
+.wpp-edit-area{width:100%;background:var(--black);border:1px solid var(--border);border-radius:5px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.8rem;padding:.5rem .7rem;resize:vertical;min-height:60px;transition:border-color .2s;display:none;}
+.wpp-edit-area:focus{outline:none;border-color:var(--accent);}
+.wpp-actions{display:flex;gap:.4rem;margin-top:.6rem;}
+.wpp-btn{padding:.25rem .7rem;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.05em;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all .15s;text-transform:uppercase;}
+.wpp-btn:hover{border-color:#555;color:var(--text);}
+.wpp-btn.save{border-color:var(--success);color:var(--success);}
+.wpp-btn.save:hover{background:var(--success);color:var(--dark);}
+.wpp-country-row{display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:.5rem;}
+.wpp-country-chip{padding:.2rem .55rem;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.05em;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all .15s;text-transform:uppercase;}
+.wpp-country-chip.selected{background:rgba(251,191,36,.15);border-color:var(--yellow);color:var(--yellow);}
+.wpp-country-chip:hover:not(.selected){border-color:#555;color:var(--text);}
+
+/* EMPTY & TOAST */
+.empty-state{text-align:center;padding:4rem 2rem;color:var(--grey);}
+.empty-icon{font-size:3rem;margin-bottom:1rem;}
+.empty-text{font-size:.9rem;}
+.toast{position:fixed;bottom:2rem;right:2rem;padding:.8rem 1.5rem;border-radius:6px;font-weight:600;font-size:.85rem;z-index:9999;transform:translateY(100px);opacity:0;transition:all .3s;}
+.toast.show{transform:translateY(0);opacity:1;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.animate-in{animation:fadeUp .4s ease forwards;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box animate-in">
+    <div class="login-title">WORKING<br><span class="line2">SESSION</span></div>
+    <div class="login-subtitle">Social Media LATAM</div>
+    <div class="login-form">
+      <div>
+        <label class="field-label">¿Quién eres?</label>
+        <select id="participantSelect"><option value="">— Selecciona tu nombre —</option></select>
+      </div>
+      <div id="loginError" class="alert-error">Por favor selecciona tu nombre.</div>
+      <button class="btn-primary" onclick="doLogin()">ENTRAR →</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+  <header>
+    <div class="logo">WORKING <span>·</span> SESSION</div>
+    <div class="nav-tabs">
+      <button class="nav-tab active"  id="nav-equipos"   onclick="showPage('equipos',this)">EQUIPOS</button>
+      <button class="nav-tab"         id="nav-subir"     onclick="showPage('subir',this)">SUBIR VIDEO</button>
+      <button class="nav-tab"         id="nav-votar"     onclick="showPage('votar',this)">VOTAR</button>
+      <button class="nav-tab"         id="nav-resultados"onclick="showPage('resultados',this)">RESULTADOS</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <div class="round-badge" id="roundBadge">TRABAJO 1</div>
+      <div class="observer-badge" id="observerBadge">👁 OBSERVADORA</div>
+      <button id="resetBtn" onclick="document.getElementById('resetModal').style.display='flex'" style="display:none;padding:.3rem .8rem;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:4px;color:#FCA5A5;font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.08em;cursor:pointer;text-transform:uppercase;transition:all .2s;">⟳ RESET</button>
+      <div class="user-badge"><div class="level-dot" id="levelDot"></div><span>Hola, <strong id="userName">—</strong></span></div>
+    </div>
+  </header>
+
+  <!-- EQUIPOS -->
+  <div class="page active" id="page-equipos">
+    <div class="page-header"><div class="page-title">EQUIPOS <span>·</span> SESIÓN</div></div>
+    <div class="teams-grid" id="teamsGrid"></div>
+  </div>
+
+  <!-- SUBIR -->
+  <div class="page" id="page-subir">
+    <div class="page-header"><div class="page-title" id="subirTitle">SUBIR <span>VIDEO</span></div></div>
+    <div id="uploadFormSection">
+      <div class="upload-section">
+        <div class="section-title">Tu equipo: <span id="uploadTeamName">—</span></div>
+        <div class="onedrive-tip">
+          <div class="onedrive-tip-icon">☁️</div>
+          <div>
+            <div class="onedrive-tip-title">Antes de pegar el link, verificá los permisos en OneDrive</div>
+            <div class="onedrive-tip-steps">1. Abrí el archivo en OneDrive &nbsp;→&nbsp; 2. Clic en <strong>Compartir</strong> &nbsp;→&nbsp; 3. Configurá como <strong>"Cualquiera en la organización con el link puede ver"</strong> &nbsp;→&nbsp; 4. Copiá el link y pegalo acá</div>
+          </div>
+        </div>
+        <div style="margin-top:1.2rem;">
+          <label class="field-label" id="uploadRoundLabel">Link de OneDrive — Trabajo 1</label>
+          <div style="display:flex;gap:.75rem;align-items:stretch;">
+            <input type="text" id="onedriveInput" placeholder="https://miotenant.sharepoint.com/..." oninput="validateLink()"/>
+            <button class="btn-upload" id="uploadBtn" onclick="uploadVideo()" disabled style="margin:0;white-space:nowrap;">GUARDAR →</button>
+          </div>
+          <div id="linkError" class="alert-error">El link debe ser de OneDrive o SharePoint.</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="section-title" id="activeVideoTitle">Video activo del equipo</div>
+      <div id="myTeamVideos"></div>
+    </div>
+  </div>
+
+  <!-- VOTAR -->
+  <div class="page" id="page-votar">
+    <div class="page-header"><div class="page-title">VOTAR <span>VIDEOS</span></div></div>
+    <div id="warningPreviewSection" style="display:none">
+      <div class="warning-preview-panel">
+        <div class="wpp-title">⚠️ Preview warnings — <span>Trabajo 2</span></div>
+        <div class="wpp-grid" id="wppGrid"></div>
+      </div>
+    </div>
+    <div id="votingGrid" class="videos-grid"></div>
+  </div>
+
+  <!-- RESULTADOS -->
+  <div class="page" id="page-resultados">
+    <div class="page-header">
+      <div class="page-title">RESUL<span>TADOS</span></div>
+      <div id="resultsRoundLabel" style="font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--muted);"></div>
+    </div>
+    <div id="resultsFinalBanner"></div>
+    <div id="resultsGrid" class="results-grid"></div>
+  </div>
+</div>
+
+<!-- RESET MODAL -->
+<div id="resetModal" style="display:none;position:fixed;inset:0;z-index:8500;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:2rem;">
+  <div style="background:var(--card);border:1px solid rgba(239,68,68,.4);border-radius:12px;max-width:400px;width:100%;padding:2rem;text-align:center;">
+    <div style="font-size:2rem;margin-bottom:.75rem;">⚠️</div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:.05em;color:#FCA5A5;margin-bottom:.75rem;">REINICIAR SESIÓN</div>
+    <div style="font-size:.88rem;color:var(--grey);line-height:1.6;margin-bottom:1.5rem;">Se borrarán <strong style="color:var(--white)">todos los videos, votos y resultados</strong>. La página vuelve a estado inicial.</div>
+    <div style="display:flex;gap:.75rem;justify-content:center;">
+      <button onclick="document.getElementById('resetModal').style.display='none'" style="padding:.75rem 1.5rem;background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--grey);font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:.08em;cursor:pointer;">CANCELAR</button>
+      <button onclick="document.getElementById('resetModal').style.display='none';doReset();" style="padding:.75rem 1.5rem;background:#EF4444;border:none;border-radius:6px;color:#fff;font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:.08em;cursor:pointer;">SÍ, REINICIAR →</button>
+    </div>
+  </div>
+</div>
+
+<!-- CLOSE VOTES CONFIRM MODAL -->
+<div id="closeVotesModal" style="display:none;position:fixed;inset:0;z-index:8000;background:rgba(0,0,0,.8);align-items:center;justify-content:center;padding:2rem;">
+  <div style="background:var(--card);border:1px solid var(--accent);border-radius:12px;max-width:420px;width:100%;padding:2rem;text-align:center;">
+    <div style="font-size:2rem;margin-bottom:.75rem;">🔒</div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:.05em;color:var(--accent);margin-bottom:.75rem;">CERRAR VOTACIONES</div>
+    <div style="font-size:.9rem;color:#ccc;line-height:1.6;margin-bottom:1.5rem;">Se mostrarán los resultados finales del Trabajo 1 y todos los equipos recibirán sus instrucciones para el Trabajo 2.</div>
+    <div style="display:flex;gap:.75rem;justify-content:center;">
+      <button onclick="document.getElementById('closeVotesModal').style.display='none'" style="padding:.75rem 1.5rem;background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--muted);font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:.08em;cursor:pointer;">CANCELAR</button>
+      <button onclick="document.getElementById('closeVotesModal').style.display='none';doCloseVotes();" style="padding:.75rem 1.5rem;background:var(--accent);border:none;border-radius:6px;color:#fff;font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:.08em;cursor:pointer;">SÍ, CERRAR →</button>
+    </div>
+  </div>
+</div>
+
+<!-- WARNING POPUP -->
+<div class="warning-overlay" id="warningOverlay">
+  <div class="warning-box">
+    <div class="warning-icon">⚠️</div>
+    <div class="warning-tag">NUEVA INSTRUCCIÓN</div>
+    <div class="warning-title">¡CUIDADO!</div>
+    <div class="warning-message" id="warningMessage">—</div>
+    <div class="warning-round2">📹 Subí un nuevo video en la pestaña <strong>SUBIR VIDEO</strong> antes de que empiece la votación del Trabajo 2.</div>
+    <button class="btn-warning-close" onclick="closeWarning()">ENTENDIDO →</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════════════
+const OBSERVER_NAME = 'Lucía';
+
+const TEAMS = [
+  { id:1, name:'Equipo 1',
+    members:['Sam','Joaco','Mariana Ruiz','Joao'],
+    countries:['Perú','Argentina','Colombia'],
+    getWarning: c => 'Tu vídeo debe estar diseñado para volverse viral únicamente en <strong>'+c+'</strong>.' },
+  { id:2, name:'Equipo 2',
+    members:['Karla Paredes','Daniela','Juan Barneond','Media Arg'],
+    countries: null,
+    getWarning: () => 'Tu vídeo debe estar diseñado para asegurar que un <strong>partner comercial</strong> se quede contento en un evento.' },
+  { id:3, name:'Equipo 3',
+    members:['Emilia Herrero','Paco','Samantha','Nicole Costa Rica'],
+    countries:['Chile','Costa Rica'],
+    getWarning: c => 'Tu vídeo debe estar diseñado para volverse viral únicamente en <strong>'+c+'</strong>.' },
+  { id:4, name:'Equipo 4',
+    members:['Emilio Santander','Isidora','Maria'],
+    countries: null,
+    getWarning: () => 'Tu vídeo debe estar diseñado para hablarle solo a la <strong>comunidad mainstream EPC</strong>.' }
+];
+
+const VOTE_CATS = [
+  { id:'lata',      label:'¿Incluye lata?',              type:'yn',    weight:.15, wLabel:'15%', score:v=>v==='si'?1:0 },
+  { id:'innov',     label:'Innovación',                  type:'stars', weight:.30, wLabel:'30%', score:v=>(v-1)/4 },
+  { id:'duracion',  label:'Duración eficiente',          type:'stars', weight:.20, wLabel:'20%', score:v=>(v-1)/4 },
+  { id:'mandarias', label:'¿Lo mandarías a un amigo/a?', type:'yns',   weight:.35, wLabel:'35%', score:v=>v==='si'?1:v==='ns'?.5:0 }
+];
+
+// ═══════════════════════════════════════════════════════
+// STATE  (persisted in localStorage under key 'ws4')
+// ═══════════════════════════════════════════════════════
+const STORAGE_KEY = 'ws4';
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) { return {}; }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    round:           S.round,
+    videos_r1:       S.videos_r1,
+    videos_r2:       S.videos_r2,
+    votes_r1:        S.votes_r1,
+    votes_r2:        S.votes_r2,
+    closed_r1:       S.closed_r1,
+    closed_r2:       S.closed_r2,
+    closedAt_r1:     S.closedAt_r1,
+    closedAt_r2:     S.closedAt_r2,
+    assignedCountry: S.assignedCountry,
+    warnShown:       S.warnShown,
+    warnOverride:    S.warnOverride
+  }));
+}
+
+const R = loadState();
+const S = {
+  // session (not persisted)
+  user: null,
+  teamObj: null,
+  // persisted
+  round:           R.round           || 1,
+  videos_r1:       R.videos_r1       || [],
+  videos_r2:       R.videos_r2       || [],
+  votes_r1:        R.votes_r1        || {},
+  votes_r2:        R.votes_r2        || {},
+  closed_r1:       R.closed_r1       || false,
+  closed_r2:       R.closed_r2       || false,
+  closedAt_r1:     R.closedAt_r1     || null,
+  closedAt_r2:     R.closedAt_r2     || null,
+  assignedCountry: R.assignedCountry || {},   // { teamId: country }
+  warnShown:       R.warnShown       || [],   // [userName, ...]
+  warnOverride:    R.warnOverride    || {}    // { teamId: {text, country} }
+};
+
+// Shortcuts
+function isObserver()  { return S.user === OBSERVER_NAME; }
+function currentRound(){ return S.round; }
+function getVideos()   { return S.round === 1 ? S.videos_r1 : S.videos_r2; }
+function getVotes()    { return S.round === 1 ? S.votes_r1  : S.votes_r2;  }
+function isClosed()    { return S.round === 1 ? S.closed_r1 : S.closed_r2; }
+function teamOf(name)  { return TEAMS.find(t => t.members.includes(name)) || null; }
+
+function pickCountry(team) {
+  if (!team.countries) return null;
+  if (S.assignedCountry[team.id]) return S.assignedCountry[team.id];
+  const c = team.countries[Math.floor(Math.random() * team.countries.length)];
+  S.assignedCountry[team.id] = c;
+  return c;
+}
+
+function getWarningText(team) {
+  const ov = S.warnOverride[team.id];
+  if (ov && ov.text) return ov.text;
+  const country = (ov && ov.country) ? ov.country : S.assignedCountry[team.id];
+  return team.getWarning(country || (team.countries ? team.countries[0] : null));
+}
+
+// ═══════════════════════════════════════════════════════
+// LOGIN
+// ═══════════════════════════════════════════════════════
+function buildSelect() {
+  const sel = document.getElementById('participantSelect');
+  TEAMS.forEach(t => t.members.forEach(name => {
+    const o = document.createElement('option');
+    o.value = name; o.textContent = name + ' · ' + t.name;
+    sel.appendChild(o);
+  }));
+  const o = document.createElement('option');
+  o.value = OBSERVER_NAME; o.textContent = OBSERVER_NAME + ' · Observadora';
+  sel.appendChild(o);
+}
+
+function doLogin() {
+  const name = document.getElementById('participantSelect').value;
+  if (!name) { document.getElementById('loginError').style.display = 'block'; return; }
+
+  S.user    = name;
+  S.teamObj = teamOf(name);
+
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('userName').textContent = name;
+
+  if (isObserver()) {
+    document.getElementById('observerBadge').style.display = 'flex';
+    document.getElementById('resetBtn').style.display = 'block';
+    document.getElementById('levelDot').style.background = '#60aaff';
+    document.getElementById('nav-subir').textContent = 'VER VIDEOS';
+  } else {
+    document.getElementById('uploadTeamName').textContent = S.teamObj.name;
+  }
+
+  applyRoundUI();
+  renderTeams();
+  renderVoting();
+  renderResults();
+  renderMyTeamVideos();
+  if (!isObserver()) maybeShowWarning();
+}
+
+// ═══════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'votar')      { renderVoting(); if (isObserver()) renderWarningPreview(); }
+  if (id === 'resultados') renderResults();
+  if (id === 'subir')      renderMyTeamVideos();
+}
+
+// ═══════════════════════════════════════════════════════
+// ROUND UI
+// ═══════════════════════════════════════════════════════
+function applyRoundUI() {
+  const r = S.round;
+  document.getElementById('roundBadge').textContent = 'TRABAJO ' + r;
+  document.getElementById('resultsRoundLabel').textContent = 'Trabajo ' + r;
+
+  if (isObserver()) {
+    document.getElementById('uploadFormSection').style.display = 'none';
+    document.getElementById('subirTitle').innerHTML = 'VIDEOS <span>·</span> EQUIPOS';
+    document.getElementById('activeVideoTitle').textContent = 'Videos subidos — Trabajo ' + r;
+  } else {
+    document.getElementById('uploadFormSection').style.display = 'block';
+    document.getElementById('uploadRoundLabel').textContent = 'Link de OneDrive — Trabajo ' + r;
+    document.getElementById('activeVideoTitle').textContent = 'Video activo del equipo — Trabajo ' + r;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// TEAMS
+// ═══════════════════════════════════════════════════════
+function renderTeams() {
+  document.getElementById('teamsGrid').innerHTML = TEAMS.map(t => {
+    return '<div class="team-card">'
+      + '<div class="team-number">EQUIPO ' + String(t.id).padStart(2,'0') + '</div>'
+      + '<div class="team-name">' + t.name + '</div>'
+      + '<ul class="member-list">'
+      + t.members.map(n => {
+          const me = n === S.user;
+          return '<li class="member-item' + (me ? ' is-me' : '') + '">' + n + (me ? '<span class="me-tag">← tú</span>' : '') + '</li>';
+        }).join('')
+      + '</ul></div>';
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// UPLOAD
+// ═══════════════════════════════════════════════════════
+function validateLink() {
+  const v = document.getElementById('onedriveInput').value.trim();
+  const ok = v && (v.includes('sharepoint.com') || v.includes('onedrive.live.com') || v.includes('1drv.ms'));
+  document.getElementById('uploadBtn').disabled = !ok;
+  document.getElementById('linkError').style.display = (v && !ok) ? 'block' : 'none';
+}
+
+function uploadVideo() {
+  const link = document.getElementById('onedriveInput').value.trim();
+  if (!link) return;
+  // Replace team's existing entry for this round
+  const arr = S.round === 1 ? S.videos_r1 : S.videos_r2;
+  const idx = arr.findIndex(v => v.teamId === S.teamObj.id);
+  const entry = { teamId:S.teamObj.id, teamName:S.teamObj.name, by:S.user, link, at:new Date().toISOString() };
+  if (idx >= 0) arr[idx] = entry; else arr.push(entry);
+  saveState();
+  document.getElementById('onedriveInput').value = '';
+  document.getElementById('uploadBtn').disabled = true;
+  showToast('¡Link guardado! ☁️');
+  renderMyTeamVideos();
+}
+
+function renderMyTeamVideos() {
+  const c = document.getElementById('myTeamVideos');
+  if (isObserver()) {
+    const vids = getVideos();
+    if (!vids.length) { c.innerHTML = '<div class="empty-state"><div class="empty-icon">📁</div><div class="empty-text">Ningún equipo ha subido un video aún.</div></div>'; return; }
+    c.innerHTML = vids.map(v =>
+      '<div class="uploaded-file" style="margin-bottom:.6rem">'
+      + '<div class="file-icon">☁️</div>'
+      + '<div class="file-info">'
+      + '<div class="file-name" style="font-family:\'JetBrains Mono\',monospace;font-size:.7rem;color:var(--accent);margin-bottom:.25rem;">' + v.teamName + '</div>'
+      + '<div class="file-name" style="word-break:break-all;white-space:normal;font-size:.85rem;">' + v.link + '</div>'
+      + '<div class="file-size">Subido por ' + v.by + ' · ' + new Date(v.at).toLocaleString('es') + '</div>'
+      + '</div>'
+      + '<a href="' + v.link + '" target="_blank" style="color:var(--accent);font-size:1.1rem;text-decoration:none;flex-shrink:0;">↗</a>'
+      + '</div>'
+    ).join('');
+    return;
+  }
+  const vid = getVideos().find(v => v.teamId === S.teamObj.id);
+  if (!vid) { c.innerHTML = '<div class="empty-state"><div class="empty-icon">📁</div><div class="empty-text">Tu equipo aún no cargó ningún video.</div></div>'; return; }
+  c.innerHTML = '<div class="uploaded-file">'
+    + '<div class="file-icon">☁️</div>'
+    + '<div class="file-info">'
+    + '<div class="file-name" style="word-break:break-all;white-space:normal;">' + vid.link + '</div>'
+    + '<div class="file-size">Cargado por ' + vid.by + ' · ' + new Date(vid.at).toLocaleString('es') + '</div>'
+    + '</div>'
+    + '<a href="' + vid.link + '" target="_blank" style="color:var(--accent);font-size:1.1rem;text-decoration:none;flex-shrink:0;">↗</a>'
+    + '</div>'
+    + '<div style="margin-top:.75rem;padding:.6rem .9rem;background:rgba(255,184,0,.08);border:1px solid rgba(255,184,0,.2);border-radius:6px;font-size:.78rem;color:var(--accent2);">⚠️ Si pegás un nuevo link, reemplazará al actual.</div>';
+}
+
+// ═══════════════════════════════════════════════════════
+// VOTING
+// ═══════════════════════════════════════════════════════
+let pending = {};
+
+function renderVoting() {
+  const grid = document.getElementById('votingGrid');
+  const closed = isClosed();
+  const allVids = getVideos();
+  // Observer sees all teams; participants see other teams only
+  const vids = isObserver() ? allVids : allVids.filter(v => v.teamId !== S.teamObj.id);
+
+  if (!vids.length) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">⏳</div><div class="empty-text">Aún no hay videos disponibles para votar.</div></div>';
+    return;
+  }
+
+  // Latest per team
+  const byTeam = {};
+  vids.forEach(v => { if (!byTeam[v.teamId] || v.at > byTeam[v.teamId].at) byTeam[v.teamId] = v; });
+
+  const roundLabel = S.round === 1 ? 'RONDA 1 — Votación libre' : 'RONDA 2 — Con restricciones de equipo';
+
+  let html = '<div style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:.5rem;">'
+    + '<div class="round-label">⚡ ' + roundLabel + '</div>';
+
+  if (isObserver()) {
+    if (closed) {
+      html += '<div style="font-family:\'JetBrains Mono\',monospace;font-size:.72rem;padding:.4rem 1rem;border-radius:4px;background:rgba(255,60,0,.1);border:1px solid var(--accent);color:var(--accent);letter-spacing:.08em;">🔒 VOTACIONES CERRADAS</div>';
+    } else {
+      html += '<button class="btn-close-votes" onclick="openCloseVotesModal()">🔒 CERRAR VOTACIONES TOTALES</button>';
+    }
+  }
+  html += '</div>';
+
+  Object.values(byTeam).forEach(v => {
+    const key   = S.user + '_' + v.teamId;
+    const myVote = getVotes()[key] || null;
+    const locked = closed && !myVote && !isObserver();
+
+    html += '<div class="video-card" id="vcard_' + v.teamId + '">'
+      + '<div class="video-info">'
+      + '<div class="video-team">' + v.teamName + '</div>'
+      + '<div class="video-filename">' + v.link + '</div>'
+      + '<a class="btn-download" href="' + v.link + '" target="_blank">☁️ VER EN ONEDRIVE</a>'
+      + '<div class="vote-divider"></div>'
+      + buildVoteForm(v.teamId, myVote, locked)
+      + '</div></div>';
+  });
+
+  grid.innerHTML = html;
+}
+
+function buildVoteForm(teamId, myVote, locked) {
+  let html = '<div class="vote-categories">';
+  VOTE_CATS.forEach(cat => {
+    html += '<div class="vote-row"><span class="cat-name">' + cat.label + '</span><span class="cat-weight">' + cat.wLabel + '</span>';
+    if (cat.type === 'stars') {
+      html += '<div class="star-row" id="sr_' + teamId + '_' + cat.id + '">';
+      for (let s = 1; s <= 5; s++) {
+        const active = myVote && myVote[cat.id] >= s ? ' active' : '';
+        const dis = (myVote || locked) ? ' disabled' : '';
+        html += '<button class="star' + active + '"' + dis + ' onclick="setStar(' + teamId + ',\'' + cat.id + '\',' + s + ')">★</button>';
+      }
+      html += '</div>';
+    } else {
+      const opts = cat.type === 'yn'
+        ? [{v:'si',l:'Sí',c:'active-yes'},{v:'no',l:'No',c:'active-no'}]
+        : [{v:'si',l:'Sí',c:'active-yes'},{v:'ns',l:'No sé',c:'active-ns'},{v:'no',l:'No',c:'active-no'}];
+      html += '<div class="yn-row">';
+      opts.forEach(o => {
+        const active = myVote && myVote[cat.id] === o.v ? ' ' + o.c : '';
+        const dis = (myVote || locked) ? ' disabled' : '';
+        html += '<button class="yn-btn' + active + '"' + dis + ' id="yn_' + teamId + '_' + cat.id + '_' + o.v + '" onclick="setYN(' + teamId + ',\'' + cat.id + '\',\'' + o.v + '\',\'' + cat.type + '\')">' + o.l + '</button>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+  });
+  html += '</div>';
+  if (locked) {
+    html += '<div class="vote-locked-msg">🔒 Votación cerrada para esta ronda</div>';
+  } else if (myVote) {
+    html += '<button class="btn-vote voted">✓ VOTADO</button>';
+  } else {
+    html += '<button class="btn-vote" onclick="submitVote(' + teamId + ')">ENVIAR VOTO</button>';
+  }
+  return html;
+}
+
+function setStar(teamId, catId, val) {
+  if (!pending[teamId]) pending[teamId] = {};
+  pending[teamId][catId] = val;
+  const row = document.getElementById('sr_' + teamId + '_' + catId);
+  if (row) row.querySelectorAll('.star').forEach((s,i) => s.classList.toggle('active', i < val));
+}
+
+function setYN(teamId, catId, val, type) {
+  if (!pending[teamId]) pending[teamId] = {};
+  pending[teamId][catId] = val;
+  const opts = type === 'yn' ? ['si','no'] : ['si','ns','no'];
+  const clsMap = {si:'active-yes', ns:'active-ns', no:'active-no'};
+  opts.forEach(o => {
+    const b = document.getElementById('yn_' + teamId + '_' + catId + '_' + o);
+    if (b) { b.className = 'yn-btn'; if (o === val) b.classList.add(clsMap[o]); }
+  });
+}
+
+function submitVote(teamId) {
+  const pv = pending[teamId] || {};
+  const missing = VOTE_CATS.filter(c => pv[c.id] === undefined);
+  if (missing.length) { showToast('⚠️ Falta: ' + missing.map(c => c.label).join(', '), true); return; }
+  if (S.round === 1) S.votes_r1[S.user + '_' + teamId] = pv;
+  else               S.votes_r2[S.user + '_' + teamId] = pv;
+  saveState();
+  showToast('¡Voto registrado! 🏆');
+  renderVoting();
+  checkAllVoted();
+}
+
+function checkAllVoted() {
+  if (isClosed()) return;
+  // Check if every non-observer participant has voted every other team
+  for (const t of TEAMS) {
+    for (const name of t.members) {
+      const others = TEAMS.filter(ot => ot.id !== t.id);
+      for (const ot of others) {
+        const key = name + '_' + ot.id;
+        if (!getVotes()[key]) return; // someone hasn't voted yet
+      }
+    }
+  }
+  // Everyone voted — trigger same as close
+  triggerRound2();
+}
+
+// ═══════════════════════════════════════════════════════
+// CLOSE VOTES (observer button)
+// ═══════════════════════════════════════════════════════
+function openCloseVotesModal() {
+  document.getElementById('closeVotesModal').style.display = 'flex';
+}
+
+function doCloseVotes() {
+  triggerRound2();
+}
+
+function triggerRound2() {
+  // 1. Mark round 1 as closed
+  S.closed_r1   = true;
+  S.closedAt_r1 = new Date().toISOString();
+
+  // 2. Assign countries to teams that need them
+  TEAMS.forEach(t => {
+    if (t.countries && !S.assignedCountry[t.id]) {
+      S.assignedCountry[t.id] = t.countries[Math.floor(Math.random() * t.countries.length)];
+    }
+  });
+
+  // 3. Advance round
+  S.round = 2;
+
+  // 4. Persist everything
+  saveState();
+
+  // 5. Update UI for current user
+  applyRoundUI();
+  renderVoting();
+  renderResults();
+  showToast('¡Trabajo 2 iniciado! 🚀');
+
+  // 6. Show warning to current user if they're a team member
+  maybeShowWarning();
+}
+
+// ═══════════════════════════════════════════════════════
+// WARNING POPUP
+// ═══════════════════════════════════════════════════════
+function maybeShowWarning() {
+  if (S.round !== 2) return;
+  if (isObserver()) return;
+  if (!S.teamObj) return;
+  if (S.warnShown.includes(S.user)) return;
+  const msg = getWarningText(S.teamObj);
+  document.getElementById('warningMessage').innerHTML = msg;
+  document.getElementById('warningOverlay').classList.add('visible');
+}
+
+function closeWarning() {
+  document.getElementById('warningOverlay').classList.remove('visible');
+  if (!S.warnShown.includes(S.user)) { S.warnShown.push(S.user); saveState(); }
+  showPage('subir', document.getElementById('nav-subir'));
+  renderMyTeamVideos();
+}
+
+// ═══════════════════════════════════════════════════════
+// RESULTS
+// ═══════════════════════════════════════════════════════
+function renderResults() {
+  const grid   = document.getElementById('resultsGrid');
+  const banner = document.getElementById('resultsFinalBanner');
+  const closed = isClosed();
+  const allVotes = S.round === 1 ? S.votes_r1 : S.votes_r2;
+
+  // Banner
+  if (closed) {
+    const ts = S.round === 1 ? S.closedAt_r1 : S.closedAt_r2;
+    const time = ts ? new Date(ts).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'}) : '';
+    banner.innerHTML = '<div class="results-final-banner"><div class="rfb-icon">✅</div><div class="rfb-text"><strong>VOTACIÓN FINALIZADA — TRABAJO ' + S.round + '</strong><span>Resultados definitivos' + (time ? ' · Cerrado a las ' + time : '') + '</span></div></div>';
+  } else {
+    banner.innerHTML = '';
+  }
+
+  // Compute scores
+  const sc = {};
+  TEAMS.forEach(t => { sc[t.id] = { name:t.name, votes:0, total:0, cats:{} }; VOTE_CATS.forEach(c => sc[t.id].cats[c.id] = {sum:0,count:0}); });
+  Object.entries(allVotes).forEach(([key, cv]) => {
+    const tid = parseInt(key.split('_').pop());
+    if (!sc[tid]) return;
+    sc[tid].votes++;
+    VOTE_CATS.forEach(c => { if (cv[c.id] !== undefined) { sc[tid].cats[c.id].sum += c.score(cv[c.id]); sc[tid].cats[c.id].count++; } });
+  });
+  TEAMS.forEach(t => {
+    let total = 0;
+    VOTE_CATS.forEach(c => { const d = sc[t.id].cats[c.id]; d.avg = d.count > 0 ? d.sum/d.count : 0; total += d.avg * c.weight; });
+    sc[t.id].total = total * 100;
+  });
+  const sorted = Object.values(sc).sort((a,b) => b.total - a.total);
+
+  if (sorted.every(s => s.votes === 0)) {
+    grid.innerHTML = '<div class="empty-state"><div class="empty-icon">🗳️</div><div class="empty-text">Todavía no hay votos registrados.</div></div>';
+    return;
+  }
+
+  grid.innerHTML = sorted.map((s, rank) => {
+    let cls = 'result-card animate-in';
+    if (rank === 0) cls += ' winner';
+    if (closed)     cls += ' final';
+    let html = '<div class="' + cls + '" style="animation-delay:' + (rank*.1) + 's">'
+      + '<div class="result-header">'
+      + '<div class="result-team">' + (rank===0?'🏆 ':'') + s.name + '</div>'
+      + '<div class="result-total">' + s.total.toFixed(1) + ' / 100 · ' + s.votes + ' voto' + (s.votes!==1?'s':'') + '</div>'
+      + '</div>';
+    VOTE_CATS.forEach(c => {
+      const d = s.cats[c.id];
+      let disp = '—';
+      if (d.count > 0) disp = c.type === 'stars' ? (d.avg*4+1).toFixed(1)+'/5' : (d.avg*100).toFixed(0)+'%';
+      html += '<div class="cat-bar-row">'
+        + '<div class="cat-bar-label">' + c.label + ' <span style="font-size:.65rem;color:#444">(' + c.wLabel + ')</span></div>'
+        + '<div class="bar-track"><div class="bar-fill" style="width:' + (d.avg*100) + '%"></div></div>'
+        + '<div class="bar-score">' + disp + '</div>'
+        + '</div>';
+    });
+    html += '</div>';
+    return html;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// OBSERVER WARNING PREVIEW
+// ═══════════════════════════════════════════════════════
+function renderWarningPreview() {
+  if (!isObserver()) return;
+  document.getElementById('warningPreviewSection').style.display = 'block';
+  const grid = document.getElementById('wppGrid');
+  grid.innerHTML = TEAMS.map(t => {
+    const ov = S.warnOverride[t.id] || {};
+    const currentCountry = ov.country || S.assignedCountry[t.id] || (t.countries ? t.countries[0] : null);
+    const displayMsg = getWarningText(t);
+    let html = '<div class="wpp-card" id="wpp_' + t.id + '">'
+      + '<div class="wpp-team">' + t.name + '</div>';
+    if (t.countries) {
+      html += '<div class="wpp-country-row">'
+        + t.countries.map(p => '<button class="wpp-country-chip' + (currentCountry===p?' selected':'') + '" onclick="setWarnCountry(' + t.id + ',\'' + p + '\')">' + p + '</button>').join('')
+        + '</div>';
+    }
+    html += '<div class="wpp-msg" id="wpp_msg_' + t.id + '">' + displayMsg + '</div>'
+      + '<div class="wpp-actions">'
+      + '<button class="wpp-btn" onclick="toggleWarnEdit(' + t.id + ')">✏ Editar</button>'
+      + '<button class="wpp-btn save" id="wpp_save_' + t.id + '" style="display:none" onclick="saveWarnEdit(' + t.id + ')">✓ Guardar</button>'
+      + '<button class="wpp-btn" id="wpp_cancel_' + t.id + '" style="display:none" onclick="renderWarningPreview()">✕</button>'
+      + '</div>'
+      + '<textarea class="wpp-edit-area" id="wpp_ta_' + t.id + '" placeholder="Escribí el texto del warning...">' + (ov.text||'') + '</textarea>'
+      + '</div>';
+    return html;
+  }).join('');
+}
+
+function setWarnCountry(teamId, country) {
+  if (!S.warnOverride[teamId]) S.warnOverride[teamId] = {};
+  S.warnOverride[teamId].country = country;
+  if (!S.warnOverride[teamId].text) S.assignedCountry[teamId] = country;
+  saveState();
+  renderWarningPreview();
+}
+
+function toggleWarnEdit(teamId) {
+  const ta = document.getElementById('wpp_ta_' + teamId);
+  const saveBtn = document.getElementById('wpp_save_' + teamId);
+  const cancelBtn = document.getElementById('wpp_cancel_' + teamId);
+  const msg = document.getElementById('wpp_msg_' + teamId);
+  ta.value = (S.warnOverride[teamId]||{}).text || msg.textContent;
+  ta.style.display = 'block';
+  saveBtn.style.display = 'inline-block';
+  cancelBtn.style.display = 'inline-block';
+  msg.style.display = 'none';
+}
+
+function saveWarnEdit(teamId) {
+  const val = document.getElementById('wpp_ta_' + teamId).value.trim();
+  if (!S.warnOverride[teamId]) S.warnOverride[teamId] = {};
+  if (val) S.warnOverride[teamId].text = val;
+  else delete S.warnOverride[teamId].text;
+  saveState();
+  renderWarningPreview();
+}
+
+// ═══════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════
+function showToast(msg, err=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = err ? 'var(--accent)' : 'var(--success)';
+  t.style.color = err ? '#fff' : 'var(--dark)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ═══════════════════════════════════════════════════════
+// CROSS-TAB POLLING (other users pick up round change)
+// ═══════════════════════════════════════════════════════
+setInterval(() => {
+  if (!S.user || isObserver()) return;
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    // Round flipped to 2 by observer while this user was on another tab
+    if ((raw.round || 1) === 2 && S.round === 1) {
+      S.round           = 2;
+      S.closed_r1       = raw.closed_r1  || true;
+      S.closedAt_r1     = raw.closedAt_r1 || null;
+      S.assignedCountry = raw.assignedCountry || {};
+      S.warnOverride    = raw.warnOverride    || {};
+      applyRoundUI();
+      renderVoting();
+      renderResults();
+      maybeShowWarning();
+    }
+  } catch(e) {}
+}, 1500);
+
+// ═══════════════════════════════════════════════════════
+// RESET (observer only — clears all session data)
+// ═══════════════════════════════════════════════════════
+function doReset() {
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+buildSelect();
+</script>
+</body>
+</html>
